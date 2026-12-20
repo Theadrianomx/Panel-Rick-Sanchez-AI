@@ -78,6 +78,7 @@
             <button class="tab-btn" onclick="tab('tuning', this)">TUNING</button>
             <button class="tab-btn" onclick="tab('console', this)">CONSOLA</button>
             <button class="tab-btn" onclick="tab('system', this)">SISTEMA</button>
+            <button class="tab-btn" onclick="tab('games', this)">JUEGOS</button>
         </div>
 
         <div id="tab-home" class="tab-content active">
@@ -189,6 +190,16 @@
             <button class="warning" onclick="saveTuning()">APLICAR AJUSTES</button>
         </div>
 
+        <div id="tab-games" class="tab-content" style="text-align:center;">
+            <h3 style="color:var(--rick-hair); border-bottom:1px solid var(--rick-hair); padding-bottom:5px; margin-bottom:10px;">🎮 BIBLIOTECA DE JUEGOS</h3>
+            <p style="font-size:0.8em; color:#aaa; margin-bottom:15px;">Tus juegos HTML en tarjetas deslizables tipo consola, ya vinculados a tu cuenta y tu saldo.</p>
+            <div style="border:2px solid var(--portal-green); border-radius:12px; padding:25px 15px; background:rgba(151,206,76,0.08); box-shadow:0 0 20px rgba(151,206,76,0.25);">
+                <div style="font-size:3em; margin-bottom:10px;">🕹️</div>
+                <button onclick="abrirJuegos()">ABRIR BIBLIOTECA DE JUEGOS</button>
+                <p style="font-size:0.75em; color:#aaa; margin-top:10px;">Se abre en una pestaña nueva; tu panel queda abierto aquí.</p>
+            </div>
+        </div>
+
         <div id="tab-system" class="tab-content" style="text-align:center;">
             <h3 style="color:var(--danger); margin-bottom:15px;">⚠️ ZONA DE PELIGRO</h3>
             <button class="warning" onclick="callApi('restart')">🔄 REINICIAR CONEXIÓN</button>
@@ -291,6 +302,7 @@
 
         function doRegister(){ beep(); const name=document.getElementById('regName').value; const age=document.getElementById('regAge').value; if(!name||!age)return showToast("FALTAN DATOS"); callApi('register', {name, age}); setTimeout(check, 1000); }
         function callApi(ep, d={}){ beep(); fetch(`${API_URL}/api/${ep}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,token,...d})}).then(r=>r.json()).then(d=>{if(d.success)showToast("✅ HECHO");else showToast("❌ ERROR: "+(d.error||"Desc"));}); }
+        function abrirJuegos(){ beep(); const ventana=window.open('about:blank','_blank'); fetch(`${API_URL}/api/juegos`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,token})}).then(r=>r.json()).then(d=>{ if(d.success&&d.url){ if(ventana) ventana.location.href=d.url; else window.open(d.url,'_blank'); } else { if(ventana) ventana.close(); showToast("❌ "+(d.error||"No se pudo abrir la biblioteca")); } }).catch(()=>{ if(ventana) ventana.close(); showToast("❌ No se pudo abrir la biblioteca"); }); }
         function updActive(){ callApi('config',{active:document.getElementById('activeToggle').checked}); }
         
         // 🛠️ CONVERTIR ARCHIVO SELECCIONADO A BASE64
